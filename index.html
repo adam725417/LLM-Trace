@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>怎麼選 Trace / Observability 工具？</title>
+    <!-- 使用 Tailwind CSS CDN 快速建立高質感且穩定的響應式 UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fdfbf7;
+            color: #1a1a1a;
+            scroll-behavior: smooth;
+        }
+
+        /* 卡通感粗框與陰影風格 (Neo-brutalism) */
+        .comic-border {
+            border: 4px solid #1a1a1a;
+            border-radius: 16px;
+            box-shadow: 6px 6px 0px 0px #1a1a1a;
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .comic-border:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px 0px #1a1a1a;
+        }
+
+        .comic-border-static {
+            border: 4px solid #1a1a1a;
+            border-radius: 16px;
+            box-shadow: 6px 6px 0px 0px #1a1a1a;
+        }
+
+        .comic-button {
+            border: 3px solid #1a1a1a;
+            border-radius: 9999px;
+            box-shadow: 4px 4px 0px 0px #1a1a1a;
+            transition: all 0.1s ease-in-out;
+            font-weight: bold;
+        }
+
+        .comic-button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px #1a1a1a;
+        }
+
+        /* 自訂動畫 */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* 進度條 */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 8px;
+            background-color: #f59e0b;
+            width: 0%;
+            z-index: 50;
+            transition: width 0.1s;
+        }
+
+        /* 隱藏元素用 */
+        .hidden-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .show-content {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 頂部進度條 -->
+    <div id="progress-bar"></div>
+
+    <!-- 導覽列 -->
+    <nav class="fixed top-0 w-full bg-[#fdfbf7] border-b-4 border-black z-40 py-3 px-6 flex justify-between items-center">
+        <div class="font-black text-xl tracking-wide flex items-center gap-2">
+            <span>🎓</span> <span>教材</span>
+        </div>
+        <div class="hidden md:flex gap-4">
+            <a href="#mindset" class="font-bold hover:text-blue-600">觀念校正</a>
+            <a href="#types" class="font-bold hover:text-blue-600">四種分類</a>
+            <a href="#wizard" class="font-bold hover:text-blue-600">選工具精靈</a>
+            <a href="#table" class="font-bold hover:text-blue-600">比較表</a>
+            <a href="#summary" class="font-bold hover:text-blue-600">口訣</a>
+        </div>
+    </nav>
+
+    <!-- 1. Hero 區 -->
+    <section class="min-h-screen flex flex-col justify-center items-center text-center px-4 pt-20">
+        <div class="inline-block bg-yellow-300 px-6 py-2 border-4 border-black rounded-full font-bold text-xl mb-6 shadow-[4px_4px_0_0_#1a1a1a] animate-float">
+            LLM / RAG / Agent 開發者必修課 🚀
+        </div>
+        <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight max-w-5xl">
+            怎麼選 <span class="text-blue-600 bg-blue-100 px-2 rounded-lg">Trace / Observability</span> 工具？
+        </h1>
+        <p class="text-2xl md:text-3xl font-bold text-gray-700 mb-12">
+            不要再問「哪個最好」，用最簡單的方式教你「選對工具」！
+        </p>
+        <div class="flex flex-col sm:flex-row gap-6">
+            <a href="#mindset" class="comic-button bg-blue-500 text-white text-2xl px-10 py-4 hover:bg-blue-600">
+                開始學習 🎯
+            </a>
+            <a href="#summary" class="comic-button bg-white text-black text-2xl px-10 py-4 hover:bg-gray-100">
+                先看重點口訣 💡
+            </a>
+        </div>
+    </section>
+
+    <!-- 2. 觀念校正區 -->
+    <section id="mindset" class="py-24 px-6 max-w-6xl mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-black mb-4">第一步：先校正你的觀念 🧠</h2>
+            <p class="text-xl text-gray-600 font-bold">為什麼我們不能直接問「哪個工具最好」？</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- 錯誤觀念 -->
+            <div class="comic-border-static bg-red-50 p-8 flex flex-col h-full opacity-80">
+                <div class="text-5xl mb-4">❌</div>
+                <h3 class="text-3xl font-bold mb-4 text-red-700">錯誤問法：<br>「哪個工具最好？」</h3>
+                <p class="text-lg text-gray-700 font-bold">
+                    只會陷入無限的工具大戰。有人說 LangSmith 好用，有人說 OpenTelemetry 才是正宗。<br><br>
+                    結果你花了一堆時間學工具，卻連一個 Agent 的 Bug 都還沒解掉。
+                </p>
+            </div>
+            <!-- 正確觀念 -->
+            <div class="comic-border-static bg-green-50 p-8 flex flex-col h-full transform md:scale-105 z-10 shadow-[8px_8px_0_0_#1a1a1a]">
+                <div class="text-5xl mb-4">✅</div>
+                <h3 class="text-3xl font-bold mb-4 text-green-700">正確問法：<br>「我現在要解什麼問題？」</h3>
+                <p class="text-lg text-gray-700 font-bold">
+                    工具沒有好壞，只有「適不適合你現在的階段」。<br><br>
+                    你是要在課堂 Demo？還是系統要上線了？還是想看 Agent 為什麼胡說八道？<br>
+                    <span class="bg-yellow-300 px-2 mt-2 inline-block border-2 border-black">釐清問題，工具自然就選出來了！</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 四種工具類型 -->
+    <section id="types" class="py-24 px-6 bg-blue-50 border-y-4 border-black">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-black mb-4">認識四大工具家族 👨‍👩‍👧‍👦</h2>
+                <p class="text-xl text-gray-700 font-bold">點擊下方卡片，看看它們各自負責什麼工作（不要死背，理解情境即可）</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                
+                <!-- 內建型 -->
+                <div class="comic-border bg-white cursor-pointer group" onclick="toggleCard('card-builtin')">
+                    <div class="p-6 bg-purple-200 border-b-4 border-black rounded-t-[12px] flex justify-between items-center">
+                        <h3 class="text-2xl font-black flex items-center gap-2">🔍 內建型工具</h3>
+                        <span class="text-xl font-bold group-hover:scale-125 transition-transform" id="icon-builtin">➕</span>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-xl font-bold mb-2">🗣️ 白話：<span class="text-purple-700">「開了就能看」</span></p>
+                        <div id="card-builtin" class="hidden-content mt-4 space-y-4 border-t-2 border-dashed border-gray-400 pt-4">
+                            <p><strong>✅ 適合解什麼問題：</strong> 課堂 Demo、快速看一次單次執行的流程與 Prompt 長怎樣。</p>
+                            <p><strong>❌ 不適合什麼情境：</strong> 需要長期儲存紀錄、團隊協作分析錯誤時。</p>
+                            <div class="bg-gray-100 p-3 rounded-lg border-2 border-black font-mono text-sm">
+                                💡 代表工具：OpenAI Agents SDK tracing (設定 `verbose=True` 即可)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 平台型 -->
+                <div class="comic-border bg-white cursor-pointer group" onclick="toggleCard('card-platform')">
+                    <div class="p-6 bg-blue-200 border-b-4 border-black rounded-t-[12px] flex justify-between items-center">
+                        <h3 class="text-2xl font-black flex items-center gap-2">📊 平台型工具</h3>
+                        <span class="text-xl font-bold group-hover:scale-125 transition-transform" id="icon-platform">➕</span>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-xl font-bold mb-2">🗣️ 白話：<span class="text-blue-700">「長期管理與分析的好幫手」</span></p>
+                        <div id="card-platform" class="hidden-content mt-4 space-y-4 border-t-2 border-dashed border-gray-400 pt-4">
+                            <p><strong>✅ 適合解什麼問題：</strong> 開發 RAG / Agent 或多步驟流程時，追蹤 Token 花費、延遲，並比較不同版本的 Prompt 效果。</p>
+                            <p><strong>❌ 不適合什麼情境：</strong> 只是想寫個 10 行程式碼測試 API 會不會通時 (大材小用)。</p>
+                            <div class="bg-gray-100 p-3 rounded-lg border-2 border-black font-mono text-sm">
+                                💡 代表工具：LangSmith, Langfuse, Phoenix
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 標準型 -->
+                <div class="comic-border bg-white cursor-pointer group" onclick="toggleCard('card-standard')">
+                    <div class="p-6 bg-green-200 border-b-4 border-black rounded-t-[12px] flex justify-between items-center">
+                        <h3 class="text-2xl font-black flex items-center gap-2">🔌 標準型工具</h3>
+                        <span class="text-xl font-bold group-hover:scale-125 transition-transform" id="icon-standard">➕</span>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-xl font-bold mb-2">🗣️ 白話：<span class="text-green-700">「大家的共通觀測語言」</span></p>
+                        <div id="card-standard" class="hidden-content mt-4 space-y-4 border-t-2 border-dashed border-gray-400 pt-4">
+                            <p><strong>✅ 適合解什麼問題：</strong> 系統準備上線，需要跨框架、跨供應商，且希望統一送資料給後端監控系統 (如 Grafana)。</p>
+                            <p><strong>❌ 不適合什麼情境：</strong> 新手第一天學 LLM，會被複雜的設定嚇跑。</p>
+                            <div class="bg-gray-100 p-3 rounded-lg border-2 border-black font-mono text-sm">
+                                💡 代表工具：OpenTelemetry (OTel)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 補強型 -->
+                <div class="comic-border bg-white cursor-pointer group" onclick="toggleCard('card-security')">
+                    <div class="p-6 bg-red-200 border-b-4 border-black rounded-t-[12px] flex justify-between items-center">
+                        <h3 class="text-2xl font-black flex items-center gap-2">🛡️ 補強型工具</h3>
+                        <span class="text-xl font-bold group-hover:scale-125 transition-transform" id="icon-security">➕</span>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-xl font-bold mb-2">🗣️ 白話：<span class="text-red-700">「拿來測系統怎麼出事的」</span></p>
+                        <div id="card-security" class="hidden-content mt-4 space-y-4 border-t-2 border-dashed border-gray-400 pt-4">
+                            <p><strong>✅ 適合解什麼問題：</strong> 擔心 Agent 被越獄 (Jailbreak)、大量壓力測試與安全驗證。</p>
+                            <p><strong>❌ 不適合什麼情境：</strong> 拿來當作日常流程監控儀表板 (它的重點在測試，不在長期觀測)。</p>
+                            <div class="bg-gray-100 p-3 rounded-lg border-2 border-black font-mono text-sm">
+                                💡 代表工具：Promptfoo
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 互動決策樹 (Wizard) -->
+    <section id="wizard" class="py-24 px-6 max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+            <div class="inline-block bg-black text-white px-4 py-1 rounded-full font-bold mb-4">互動測驗</div>
+            <h2 class="text-4xl font-black mb-4">四個問題，幫你選出合適工具 🕹️</h2>
+            <p class="text-xl text-gray-600 font-bold">想像你現在手上正在做一個專案，跟著直覺回答！</p>
+        </div>
+
+        <div class="comic-border-static bg-white p-8 md:p-12 min-h-[400px] flex flex-col justify-center items-center relative">
+            <!-- 狀態指示器 -->
+            <div class="absolute top-4 left-6 text-sm font-bold text-gray-500" id="wizard-progress">Question 1 / 4</div>
+            
+            <!-- 題目區 -->
+            <div id="quiz-container" class="w-full text-center">
+                <h3 id="quiz-question" class="text-3xl font-black mb-10 leading-relaxed">
+                    Q1. 你現在只是想「先看懂一次」單次執行過程嗎？<br>
+                    <span class="text-lg text-gray-500 font-normal mt-2 block">(例如：看 API 有沒有通、模型回了什麼)</span>
+                </h3>
+                <div id="quiz-buttons" class="flex flex-col sm:flex-row justify-center gap-6">
+                    <button onclick="handleAnswer('yes')" class="comic-button bg-green-400 text-black text-xl px-8 py-4 hover:bg-green-500 w-full sm:w-auto">
+                        對，越簡單越好
+                    </button>
+                    <button onclick="handleAnswer('no')" class="comic-button bg-gray-200 text-black text-xl px-8 py-4 hover:bg-gray-300 w-full sm:w-auto">
+                        不是，我需要看更複雜的
+                    </button>
+                </div>
+            </div>
+
+            <!-- 結果區 (初始隱藏) -->
+            <div id="quiz-result" class="hidden w-full text-center">
+                <div class="text-6xl mb-6" id="result-icon">🎉</div>
+                <h3 class="text-3xl font-black mb-4">你的命定工具類型是：</h3>
+                <h2 class="text-5xl font-black text-blue-600 mb-6 border-b-4 border-black inline-block pb-2" id="result-title">平台型工具</h2>
+                <div class="text-left bg-blue-50 border-4 border-black p-6 rounded-xl max-w-2xl mx-auto mb-8">
+                    <p class="text-xl font-bold mb-2">💡 為什麼適合你？</p>
+                    <p class="text-lg text-gray-700" id="result-desc">因為你已經進入 RAG/Agent 的階段...</p>
+                    <hr class="border-black my-4">
+                    <p class="text-lg font-bold">👉 建議起手式：<span class="text-blue-600 bg-yellow-200 px-2" id="result-tool">LangSmith / Langfuse</span></p>
+                </div>
+                <button onclick="resetQuiz()" class="comic-button bg-black text-white text-lg px-6 py-3 hover:bg-gray-800">
+                    🔄 再測一次
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 工具比較表 -->
+    <section id="table" class="py-24 px-6 bg-[#f8f9fa] border-y-4 border-black">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-black mb-4">工具與情境總對照表 📋</h2>
+                <p class="text-xl text-gray-600 font-bold">給喜歡看表格的你，快速看懂差異 (可將滑鼠移到列上看重點)</p>
+            </div>
+
+            <div class="overflow-x-auto comic-border-static bg-white">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-900 text-white text-lg">
+                            <th class="p-4 border-b-4 border-r-4 border-black font-black w-1/5">工具 / 類型</th>
+                            <th class="p-4 border-b-4 border-r-4 border-black font-black w-1/4">最適合的情境</th>
+                            <th class="p-4 border-b-4 border-r-4 border-black font-black">最大優點</th>
+                            <th class="p-4 border-b-4 border-r-4 border-black font-black text-center">新手友善度</th>
+                            <th class="p-4 border-b-4 border-black font-black text-center">企業長期適用</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-lg font-bold text-gray-800">
+                        <tr class="hover:bg-yellow-100 transition-colors border-b-2 border-black">
+                            <td class="p-4 border-r-2 border-black text-purple-700">OpenAI Agents SDK<br><span class="text-sm text-gray-500">(內建型)</span></td>
+                            <td class="p-4 border-r-2 border-black">單次腳本執行、課堂小 Demo</td>
+                            <td class="p-4 border-r-2 border-black">不用裝其他東西，改個參數就能看</td>
+                            <td class="p-4 border-r-2 border-black text-center text-2xl">⭐⭐⭐⭐⭐</td>
+                            <td class="p-4 text-center text-2xl">⭐</td>
+                        </tr>
+                        <tr class="hover:bg-yellow-100 transition-colors border-b-2 border-black">
+                            <td class="p-4 border-r-2 border-black text-blue-700">LangSmith / Langfuse<br><span class="text-sm text-gray-500">(平台型)</span></td>
+                            <td class="p-4 border-r-2 border-black">開發 RAG / 多步驟 Agent、看 Token 成本</td>
+                            <td class="p-4 border-r-2 border-black">畫面精美，完整看透每一步的輸入輸出</td>
+                            <td class="p-4 border-r-2 border-black text-center text-2xl">⭐⭐⭐⭐</td>
+                            <td class="p-4 text-center text-2xl">⭐⭐⭐⭐</td>
+                        </tr>
+                        <tr class="hover:bg-yellow-100 transition-colors border-b-2 border-black">
+                            <td class="p-4 border-r-2 border-black text-blue-700">Phoenix<br><span class="text-sm text-gray-500">(平台型)</span></td>
+                            <td class="p-4 border-r-2 border-black">喜歡本地端 (Local) 跑起來、重視隱私</td>
+                            <td class="p-4 border-r-2 border-black">開源好架設，適合在地端機器直接跑</td>
+                            <td class="p-4 border-r-2 border-black text-center text-2xl">⭐⭐⭐</td>
+                            <td class="p-4 text-center text-2xl">⭐⭐⭐⭐</td>
+                        </tr>
+                        <tr class="hover:bg-yellow-100 transition-colors border-b-2 border-black">
+                            <td class="p-4 border-r-2 border-black text-green-700">OpenTelemetry<br><span class="text-sm text-gray-500">(標準型)</span></td>
+                            <td class="p-4 border-r-2 border-black">準備上線，要整合公司現有監控系統</td>
+                            <td class="p-4 border-r-2 border-black">不被單一廠商綁架，業界標準</td>
+                            <td class="p-4 border-r-2 border-black text-center text-2xl">⭐</td>
+                            <td class="p-4 text-center text-2xl">⭐⭐⭐⭐⭐</td>
+                        </tr>
+                        <tr class="hover:bg-yellow-100 transition-colors">
+                            <td class="p-4 border-r-2 border-black text-red-700">Promptfoo<br><span class="text-sm text-gray-500">(補強型)</span></td>
+                            <td class="p-4 border-r-2 border-black">自動化測試 Prompt 品質、防禦越獄攻擊</td>
+                            <td class="p-4 border-r-2 border-black">專注在「評估與測試」，而非只是看日誌</td>
+                            <td class="p-4 border-r-2 border-black text-center text-2xl">⭐⭐⭐</td>
+                            <td class="p-4 text-center text-2xl">⭐⭐⭐⭐</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 小提示框 -->
+            <div class="mt-8 bg-blue-100 border-4 border-blue-600 rounded-xl p-6 flex gap-4 items-center">
+                <div class="text-4xl">🧑‍🏫</div>
+                <div>
+                    <h4 class="text-xl font-black text-blue-900 mb-1">溫馨提醒：</h4>
+                    <p class="font-bold text-blue-800">不要一開始就挑戰 OpenTelemetry！請先從 LangSmith 或 Langfuse 等平台型工具獲得成就感，等系統真的要上雲端了，再來接 OTel。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. 老師版口訣區 -->
+    <section id="summary" class="py-24 px-6 max-w-5xl mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-black mb-4">帶得走的 3 句口訣 🎒</h2>
+            <p class="text-xl text-gray-600 font-bold">面試被問到 Observability 怎麼做？用這三句回答就對了！(點擊展開)</p>
+        </div>
+
+        <div class="space-y-6">
+            <!-- 口訣一 -->
+            <div class="comic-border bg-white cursor-pointer" onclick="toggleMotto(1)">
+                <div class="p-6 md:p-8 flex items-center justify-between">
+                    <h3 class="text-2xl md:text-3xl font-black text-red-600">一、「先求看得見，再求看得全」</h3>
+                    <span id="motto-icon-1" class="text-3xl font-black">➕</span>
+                </div>
+                <div id="motto-content-1" class="hidden-content px-6 md:px-8 pb-8 pt-2 border-t-2 border-dashed border-gray-300">
+                    <p class="text-xl font-bold text-gray-700">一開始不要執著於裝最猛的系統。先用內建的 Log 或最簡單的平台把 Agent 的每一步抓出來（看得見）。等到有效能瓶頸或要分析大量數據時，再去追求架構完整（看得全）。</p>
+                </div>
+            </div>
+
+            <!-- 口訣二 -->
+            <div class="comic-border bg-white cursor-pointer" onclick="toggleMotto(2)">
+                <div class="p-6 md:p-8 flex items-center justify-between">
+                    <h3 class="text-2xl md:text-3xl font-black text-blue-600">二、「先選情境，再選工具」</h3>
+                    <span id="motto-icon-2" class="text-3xl font-black">➕</span>
+                </div>
+                <div id="motto-content-2" class="hidden-content px-6 md:px-8 pb-8 pt-2 border-t-2 border-dashed border-gray-300">
+                    <p class="text-xl font-bold text-gray-700">沒有最好的工具。你是自己做作業（內建型）、還是跟同學組隊開發 RAG（平台型）、還是做資安研究（補強型）？情境決定了你的工具箱。</p>
+                </div>
+            </div>
+
+            <!-- 口訣三 -->
+            <div class="comic-border bg-white cursor-pointer" onclick="toggleMotto(3)">
+                <div class="p-6 md:p-8 flex items-center justify-between">
+                    <h3 class="text-2xl md:text-3xl font-black text-green-600 leading-tight w-[90%]">三、「OpenTelemetry 不一定是你第一個學的，<br>但很可能是你最後會回來學的底座」</h3>
+                    <span id="motto-icon-3" class="text-3xl font-black">➕</span>
+                </div>
+                <div id="motto-content-3" class="hidden-content px-6 md:px-8 pb-8 pt-2 border-t-2 border-dashed border-gray-300">
+                    <p class="text-xl font-bold text-gray-700">當系統大到一定程度，你不會希望被單一廠商綁死。OpenTelemetry 是一個「標準協議」，學會它，你可以隨時把監控資料無縫轉移到 Datadog、Grafana 或任何支援 OTel 的系統。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. 最後結論區 / Roadmap -->
+    <section class="py-24 px-6 bg-gray-900 text-white border-t-8 border-black">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-4xl font-black mb-16 text-center text-yellow-300">給同學的學習路線圖 🗺️</h2>
+            
+            <div class="flex flex-col gap-6">
+                <!-- 階段 1 -->
+                <div class="flex flex-col md:flex-row items-center gap-6 w-full">
+                    <div class="bg-white text-black font-black text-3xl p-6 rounded-full w-20 h-20 flex justify-center items-center border-4 border-black">1</div>
+                    <div class="bg-gray-800 border-4 border-gray-600 rounded-2xl p-6 flex-1 hover:border-yellow-300 transition-colors">
+                        <h3 class="text-2xl font-bold mb-2 text-yellow-300">第一階段：快速除錯</h3>
+                        <p class="text-lg">使用 <span class="bg-gray-700 px-2 rounded">內建型 SDK</span> 看懂 LLM 到底收到了什麼 Prompt、回了什麼內容。</p>
+                    </div>
+                </div>
+
+                <!-- 往下箭頭 -->
+                <div class="text-center text-4xl text-gray-600 md:ml-10 md:text-left">⬇️</div>
+
+                <!-- 階段 2 -->
+                <div class="flex flex-col md:flex-row items-center gap-6 w-full md:pl-16">
+                    <div class="bg-white text-black font-black text-3xl p-6 rounded-full w-20 h-20 flex justify-center items-center border-4 border-black">2</div>
+                    <div class="bg-gray-800 border-4 border-gray-600 rounded-2xl p-6 flex-1 hover:border-blue-400 transition-colors">
+                        <h3 class="text-2xl font-bold mb-2 text-blue-400">第二階段：流程掌控</h3>
+                        <p class="text-lg">導入 <span class="bg-gray-700 px-2 rounded">LangSmith / Langfuse 等平台型工具</span>，管理 RAG 多步驟邏輯、比較不同模型的回答品質與成本。</p>
+                    </div>
+                </div>
+
+                <!-- 往下箭頭 -->
+                <div class="text-center text-4xl text-gray-600 md:ml-26 md:text-left">⬇️</div>
+
+                <!-- 階段 3 -->
+                <div class="flex flex-col md:flex-row items-center gap-6 w-full md:pl-32">
+                    <div class="bg-white text-black font-black text-3xl p-6 rounded-full w-20 h-20 flex justify-center items-center border-4 border-black">3</div>
+                    <div class="bg-gray-800 border-4 border-gray-600 rounded-2xl p-6 flex-1 hover:border-green-400 transition-colors">
+                        <h3 class="text-2xl font-bold mb-2 text-green-400">第三階段：穩健上線</h3>
+                        <p class="text-lg">系統準備上線，加入 <span class="bg-gray-700 px-2 rounded">Promptfoo (安全測試)</span> 與 <span class="bg-gray-700 px-2 rounded">OpenTelemetry (通用標準)</span>，確保系統不崩潰且不受供應商綁架。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-20 text-center text-gray-400 text-sm font-bold">
+                <p></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // 1. 進度條邏輯
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+        };
+
+        // 2. 卡片展開邏輯 (四種工具)
+        function toggleCard(cardId) {
+            const content = document.getElementById(cardId);
+            const iconId = cardId.replace('card-', 'icon-');
+            const icon = document.getElementById(iconId);
+            
+            if (content.classList.contains('hidden-content')) {
+                content.classList.remove('hidden-content');
+                content.classList.add('show-content');
+                icon.textContent = '➖';
+            } else {
+                content.classList.remove('show-content');
+                content.classList.add('hidden-content');
+                icon.textContent = '➕';
+            }
+        }
+
+        // 3. 口訣展開邏輯
+        function toggleMotto(id) {
+            const content = document.getElementById(`motto-content-${id}`);
+            const icon = document.getElementById(`motto-icon-${id}`);
+            
+            if (content.classList.contains('hidden-content')) {
+                content.classList.remove('hidden-content');
+                content.classList.add('show-content');
+                icon.textContent = '➖';
+            } else {
+                content.classList.remove('show-content');
+                content.classList.add('hidden-content');
+                icon.textContent = '➕';
+            }
+        }
+
+        // 4. 決策樹 (Decision Tree) 邏輯
+        let currentStep = 1;
+        const quizUI = {
+            question: document.getElementById('quiz-question'),
+            progress: document.getElementById('wizard-progress'),
+            container: document.getElementById('quiz-container'),
+            result: document.getElementById('quiz-result'),
+            resultTitle: document.getElementById('result-title'),
+            resultDesc: document.getElementById('result-desc'),
+            resultTool: document.getElementById('result-tool'),
+            resultIcon: document.getElementById('result-icon'),
+            buttons: document.getElementById('quiz-buttons')
+        };
+
+        const steps = {
+            1: {
+                q: "Q1. 你現在只是想「先看懂一次」單次執行過程嗎？<br><span class='text-lg text-gray-500 font-normal mt-2 block'>(例如：看 API 有沒有通、模型回了什麼)</span>",
+                yesRoute: "result_builtin",
+                noRoute: 2,
+                yesText: "對，越簡單越好",
+                noText: "不是，我需要看更複雜的"
+            },
+            2: {
+                q: "Q2. 你是不是已經開始做 RAG 或是 Agent 的「多步驟」流程了？<br><span class='text-lg text-gray-500 font-normal mt-2 block'>(需要看中間發生什麼事、Token 扣了多少)</span>",
+                yesRoute: "result_platform",
+                noRoute: 3,
+                yesText: "對，流程變複雜了",
+                noText: "也不是這個"
+            },
+            3: {
+                q: "Q3. 你是不是在乎跨模型、跨框架，且希望「資料能自己掌控」？<br><span class='text-lg text-gray-500 font-normal mt-2 block'>(準備要上線，想接公司的 Grafana 監控)</span>",
+                yesRoute: "result_standard",
+                noRoute: 4,
+                yesText: "對，這對企業很重要",
+                noText: "還沒到這個階段"
+            },
+            4: {
+                q: "Q4. 你現在遇到的痛點，是日常的「流程觀測」，還是擔心系統被攻擊的「安全測試」？",
+                yesRoute: "result_security", // 用 yes 綁定 security
+                noRoute: "result_platform",  // 用 no 綁定 platform
+                yesText: "我很擔心越獄與資安問題",
+                noText: "我只想看流程順不順"
+            }
+        };
+
+        const results = {
+            "result_builtin": {
+                title: "內建型工具", icon: "🔍",
+                desc: "因為你目前只需要最基礎的除錯，不值得花時間去架設龐大的系統。最快的路就是最好的路！",
+                tool: "OpenAI Agents SDK tracing / LiteLLM (基本版)"
+            },
+            "result_platform": {
+                title: "平台型工具", icon: "📊",
+                desc: "RAG 和 Agent 的黑盒子太多了！你需要視覺化的平台幫你把整個 Chain 的每一步（Retriever、Prompt、LLM 回覆）攤開來看。",
+                tool: "LangSmith / Langfuse / Phoenix"
+            },
+            "result_standard": {
+                title: "標準型工具", icon: "🔌",
+                desc: "你的系統已經成熟，需要工業級的標準。使用通用協議可以確保你隨時能替換底層的分析平台，不被單一工具綁架。",
+                tool: "OpenTelemetry (搭配 Datadog 或 Grafana)"
+            },
+            "result_security": {
+                title: "補強型工具", icon: "🛡️",
+                desc: "一般 Trace 工具抓不到惡意 Prompt！你需要專門針對 LLM 的測試工具，做大量紅隊演練，確保上線不會出包。",
+                tool: "Promptfoo"
+            }
+        };
+
+        function renderQuestion(stepIndex) {
+            const stepData = steps[stepIndex];
+            quizUI.question.innerHTML = stepData.q;
+            quizUI.progress.innerText = `Question ${stepIndex} / 4`;
+            
+            // 更新按鈕文字
+            const btns = quizUI.buttons.querySelectorAll('button');
+            btns[0].innerText = stepData.yesText;
+            btns[0].onclick = () => handleAnswer('yes');
+            btns[1].innerText = stepData.noText;
+            btns[1].onclick = () => handleAnswer('no');
+        }
+
+        function showResult(resultKey) {
+            quizUI.container.classList.add('hidden');
+            quizUI.result.classList.remove('hidden');
+            quizUI.progress.innerText = "測驗完成！";
+            
+            const resData = results[resultKey];
+            quizUI.resultTitle.innerText = resData.title;
+            quizUI.resultTitle.className = "text-5xl font-black mb-6 border-b-4 border-black inline-block pb-2";
+            
+            // 動態調整顏色
+            if(resultKey === 'result_builtin') quizUI.resultTitle.classList.add('text-purple-600');
+            else if(resultKey === 'result_platform') quizUI.resultTitle.classList.add('text-blue-600');
+            else if(resultKey === 'result_standard') quizUI.resultTitle.classList.add('text-green-600');
+            else quizUI.resultTitle.classList.add('text-red-600');
+
+            quizUI.resultIcon.innerText = resData.icon;
+            quizUI.resultDesc.innerText = resData.desc;
+            quizUI.resultTool.innerText = resData.tool;
+        }
+
+        function handleAnswer(choice) {
+            const stepData = steps[currentStep];
+            let nextAction = choice === 'yes' ? stepData.yesRoute : stepData.noRoute;
+
+            if (typeof nextAction === 'string' && nextAction.startsWith('result_')) {
+                showResult(nextAction);
+            } else {
+                currentStep = nextAction;
+                renderQuestion(currentStep);
+            }
+        }
+
+        function resetQuiz() {
+            currentStep = 1;
+            quizUI.result.classList.add('hidden');
+            quizUI.container.classList.remove('hidden');
+            renderQuestion(currentStep);
+        }
+
+        // 初始化
+        renderQuestion(currentStep);
+
+    </script>
+</body>
+</html>
